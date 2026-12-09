@@ -8,7 +8,7 @@ Este repositório reúne implementações computacionais, materiais de estudo e 
 
 ## Organização
 
-### Raiz do repositório
+### Raiz do repositório    
 
 | Diretório | Conteúdo |
 | --- | --- |
@@ -32,7 +32,8 @@ Cada diretório PPC possui um README interno com resumo operacional, fundamenta�
 
 A pasta raiz `CN j/` contém:
 
-- **Códigos de prática em sala**: `sala1.py`, `sala2.py`, `sala3.py`, `sala4.py`, `sala5.py`, `sala7.py`
+
+
 - **Códigos de prova**: `prova1.py`, `PPC3.py`
 - **Códigos base**: `codigo_base_prova_calculo_numerico.py`, `print('hello word').py`
 - **Trabalhos da prova**: `ppc surpresa.py`
