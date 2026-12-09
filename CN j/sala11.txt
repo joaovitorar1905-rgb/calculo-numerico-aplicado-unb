@@ -1,0 +1,115 @@
+========================================================================
+ATIVIDADE 11 - OTIMIZAÇÃO POR INTERPOLAÇÃO QUADRÁTICA (FORTRAN)
+Salve o código abaixo como: otimizacao.f90
+Como compilar: gfortran otimizacao.f90 -o otimizacao
+Como executar: ./otimizacao
+========================================================================
+
+program otimizacao
+    implicit none
+    integer :: k, maxit
+    real*8 :: x1, x2, x3, f1, f2, f3
+    real*8 :: num, den, xnovo, fnovo
+    real*8 :: tol, erro, xanterior
+    logical :: falha
+
+    ! Pontos iniciais (Etapa 3)
+    x1 = 0.0d0
+    x2 = 1.0d0
+    x3 = 2.0d0
+
+    ! Avaliação da função f(x) = x^4 - 3x + 2 nos pontos iniciais
+    f1 = x1**4 - 3.0d0*x1 + 2.0d0
+    f2 = x2**4 - 3.0d0*x2 + 2.0d0
+    f3 = x3**4 - 3.0d0*x3 + 2.0d0
+
+    ! Inicialização dos parâmetros do laço (Etapa 6)
+    tol = 1.0d-6
+    maxit = 50
+    k = 0
+    erro = 1.0d0
+    xanterior = x2
+    falha = .false.
+
+    print *, 'iteracao, xnovo, f(xnovo), erro'
+
+    do while (erro > tol .and. k < maxit)
+        k = k + 1
+
+        ! Cálculo do vértice da parábola interpoladora (Etapa 4)
+        num = f1*(x2**2 - x3**2) + &
+              f2*(x3**2 - x1**2) + &
+              f3*(x1**2 - x2**2)
+
+        den = 2.0d0 * (f1*(x2 - x3) + &
+                       f2*(x3 - x1) + &
+                       f3*(x1 - x2))
+
+        ! Proteção contra denominador nulo (Etapa 7)
+        if (abs(den) < 1.0d-12) then
+            print *, 'Interpolacao degenerada.'
+            falha = .true.
+            exit
+        end if
+
+        xnovo = num / den
+        fnovo = xnovo**4 - 3.0d0*xnovo + 2.0d0
+
+        ! Proteções de intervalo e estagnação (Etapa 7)
+        if (xnovo <= x1 .or. xnovo >= x3) then
+            print *, 'Vertice fora do intervalo.'
+            falha = .true.
+            exit
+        end if
+
+        if (xnovo == x2) then
+            print *, 'Sem progresso numerico.'
+            falha = .true.
+            exit
+        end if
+
+        ! Cálculo do erro e impressão do log (Etapa 6)
+        erro = abs(xnovo - xanterior) / max(1.0d0, abs(xnovo))
+        print *, k, xnovo, fnovo, erro
+        xanterior = xnovo
+
+        ! Atualização do trio de pontos (Etapa 5)
+        if (xnovo < x2) then
+            if (fnovo < f2) then
+                x3 = x2
+                f3 = f2
+                x2 = xnovo
+                f2 = fnovo
+            else
+                x1 = xnovo
+                f1 = fnovo
+            end if
+        else
+            if (fnovo < f2) then
+                x1 = x2
+                f1 = f2
+                x2 = xnovo
+                f2 = fnovo
+            else
+                x3 = xnovo
+                f3 = fnovo
+            end if
+        end if
+    end do
+
+    ! Resumo final (Etapa 7)
+    print *, '----------------------------------------'
+    print *, 'Melhor ponto (x2): ', x2
+    print *, 'Valor minimo (f2): ', f2
+    print *, 'Iteracoes realizadas: ', k
+    print *, 'Erro final: ', erro
+
+    if (.not. falha) then
+        if (k == maxit .and. erro > tol) then
+            print *, 'Aviso: Limite de iteracoes atingido sem atingir a tolerancia.'
+        else
+            print *, 'Convergencia alcancada com sucesso!'
+        end if
+    end if
+
+end program otimizacao

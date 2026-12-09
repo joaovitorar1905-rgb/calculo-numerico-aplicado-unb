@@ -1,0 +1,63 @@
+========================================================================
+ATIVIDADE 10 - MÉTODO DA BISSEÇÃO (PYTHON)
+Salve o código abaixo como: bissecao.py
+Como executar no terminal: python3 bissecao.py
+========================================================================
+
+def f(x):
+    # Função original da Etapa 5 a 7: f(x) = x^2 - 2
+    return x * x - 2.0
+    
+    # Para testar o Desafio 8B, comente a linha acima e descomente a linha abaixo:
+    # return x**3 - x - 2.0
+
+def bissecao(a, b, tol):
+    maxit = 100
+    k = 0
+    
+    print(f"{'Iter':>4} {'a':>12} {'b':>12} {'m':>12} {'f(m)':>12}")
+    print("-" * 56)
+    
+    while (b - a) / 2.0 > tol and k < maxit:
+        k += 1
+        m = (a + b) / 2.0
+        fm = f(m)
+        
+        print(f"{k:4d} {a:12.6f} {b:12.6f} {m:12.6f} {fm:12.6f}")
+        
+        if fm == 0.0:
+            # Raiz exata encontrada
+            return m
+        elif f(a) * fm < 0.0:
+            b = m
+        else:
+            a = m
+            
+    # Calcula o ponto médio final após atingir a tolerância ou limite
+    m = (a + b) / 2.0
+    if k == maxit and (b - a) / 2.0 > tol:
+        print("\nAviso: Limite maximo de 100 iteracoes atingido.")
+        
+    return m
+
+# Programa Principal (Entrada e Validação - Etapa 6)
+if __name__ == "__main__":
+    print("--- Metodo da Bissecao ---")
+    a = float(input("Limite inferior (a): "))
+    b = float(input("Limite superior (b): "))
+    tol = float(input("Tolerancia (ex: 1e-4): "))
+
+    if a >= b:
+        print("Erro: O limite inferior 'a' deve ser menor que o limite superior 'b'.")
+    elif tol <= 0.0:
+        print("Erro: A tolerancia deve ser um numero positivo.")
+    elif f(a) == 0.0:
+        print(f"O extremo inferior ja e uma raiz exata: x = {a}")
+    elif f(b) == 0.0:
+        print(f"O extremo superior ja e uma raiz exata: x = {b}")
+    elif f(a) * f(b) > 0.0:
+        print("Erro: Nao ha garantia de raiz no intervalo (f(a) e f(b) tem o mesmo sinal).")
+    else:
+        raiz = bissecao(a, b, tol)
+        print("-" * 56)
+        print(f"Aproximacao final da raiz: {raiz:.6f}")

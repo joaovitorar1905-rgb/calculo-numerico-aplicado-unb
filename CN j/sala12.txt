@@ -1,0 +1,92 @@
+========================================================================
+ATIVIDADE 12 - REGRESSÃO EXPONENCIAL E GNUPLOT (FORTRAN)
+========================================================================
+
+--- PARTE 1: ARQUIVO DE DADOS (dados.dat) ---
+Salve os dados abaixo exatamente como estão em um arquivo chamado: dados.dat
+
+0 80.5
+5 65.8
+10 53.9
+15 44.6
+20 35.7
+25 29.8
+30 24.0
+35 19.9
+40 16.0
+45 13.4
+50 10.9
+
+--- PARTE 2: CÓDIGO FORTRAN (regressao.f90) ---
+Salve o código abaixo como: regressao.f90
+Como compilar: gfortran regressao.f90 -o regressao
+Como executar: ./regressao
+
+program regressao
+    implicit none
+    integer, parameter :: n = 11
+    integer :: i
+    real*8 :: x(n), y(n), z(n)
+    real*8 :: sx, sz, sxx, sxz, a, b, c
+    real*8 :: xp, yp, dx
+
+    ! Leitura dos dados (Etapa 3)
+    open(10, file='dados.dat', status='old')
+    do i = 1, n
+        read(10, *) x(i), y(i)
+    end do
+    close(10)
+
+    ! Linearização: z = ln(y) (Etapa 4)
+    do i = 1, n
+        z(i) = log(y(i))
+    end do
+
+    ! Cálculo dos somatórios para Mínimos Quadrados (Etapa 5)
+    sx = 0.0d0
+    sz = 0.0d0
+    sxx = 0.0d0
+    sxz = 0.0d0
+
+    do i = 1, n
+        sx = sx + x(i)
+        sz = sz + z(i)
+        sxx = sxx + x(i)**2
+        sxz = sxz + x(i)*z(i)
+    end do
+
+    ! Cálculo dos coeficientes da reta e recuperação de 'a' (Etapa 5)
+    b = (n * sxz - sx * sz) / (n * sxx - sx**2)
+    c = (sz - b * sx) / n
+    a = exp(c)
+
+    print *, 'Coeficientes ajustados:'
+    print *, 'a = ', a
+    print *, 'b = ', b
+
+    ! Geração de 101 pontos para a curva suave (Etapa 6)
+    dx = (x(n) - x(1)) / 100.0d0
+    open(20, file='ajuste.dat', status='replace')
+    do i = 0, 100
+        xp = x(1) + i * dx
+        yp = a * exp(b * xp)
+        write(20, *) xp, yp
+    end do
+    close(20)
+
+    print *, 'Arquivo ajuste.dat criado com sucesso.'
+
+end program regressao
+
+--- PARTE 3: COMANDOS DO GNUPLOT (Etapa 7) ---
+Digite "gnuplot" no terminal e depois insira os comandos abaixo um por um:
+
+set xlabel 'Tempo (s)'
+set ylabel 'Diferenca de temperatura (K)'
+set grid
+plot 'dados.dat' w p pt 7 title 'Dados', 'ajuste.dat' w l lw 2 title 'Ajuste'
+set terminal pngcairo size 900,600
+set output 'grafico.png'
+replot
+set output
+exit
